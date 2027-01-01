@@ -1,0 +1,6 @@
+{
+  "name": "GateWay",
+  "description": "Exhaustive capability audit and single-user platform architecture for the Garmin Connect Personal API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
