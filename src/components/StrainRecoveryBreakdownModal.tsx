@@ -66,7 +66,7 @@ export function StrainRecoveryBreakdownModal({
   onSelectDate,
   onClose,
 }: StrainRecoveryBreakdownModalProps) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
 
   const currentIdx = useMemo(() => {
     const found = data.findIndex((p) => p.date === selectedDate);
@@ -150,8 +150,8 @@ export function StrainRecoveryBreakdownModal({
       group: 'Strain',
       points: workoutStrainPts,
       detail: `${point.activityTss.toFixed(1)} TSS (${workoutSharePct.toFixed(0)}% of effective load)`,
-      colorLight: '#D97706',
-      colorDark: '#F59E0B',
+      colorLight: '#9E7F43',
+      colorDark: '#C7A972',
     },
     {
       label: 'Passive Stress (Strain)',
@@ -161,8 +161,8 @@ export function StrainRecoveryBreakdownModal({
         point.stressLevel !== null
           ? `Avg stress ${point.stressLevel} → +${stressBump.toFixed(1)} load units (${passiveStressStrainPct.toFixed(0)}%)`
           : 'No daytime stress reading recorded',
-      colorLight: '#EA580C',
-      colorDark: '#FB923C',
+      colorLight: '#B5795E',
+      colorDark: '#C9906F',
     },
     {
       label: 'HRV Reserve',
@@ -172,8 +172,8 @@ export function StrainRecoveryBreakdownModal({
         hrvComp !== null
           ? `${hrvComp.toFixed(1)} × ${hrvWeightPct.toFixed(0)}% weight`
           : 'No HRV reserve signal',
-      colorLight: '#0F766E',
-      colorDark: '#2DD4BF',
+      colorLight: '#4A806A',
+      colorDark: '#74A892',
     },
     {
       label: 'Sleep & Debt',
@@ -185,8 +185,8 @@ export function StrainRecoveryBreakdownModal({
               sleepDebt7dHrs !== null ? ` · 7d debt ${sleepDebt7dHrs.toFixed(1)}h` : ''
             }`
           : 'No overnight sleep record',
-      colorLight: '#0284C7',
-      colorDark: '#38BDF8',
+      colorLight: '#3B7A91',
+      colorDark: '#6BA3BE',
     },
     {
       label: 'Stress Reserve',
@@ -196,8 +196,8 @@ export function StrainRecoveryBreakdownModal({
         stressComp !== null
           ? `${stressComp.toFixed(1)} × ${stressWeightPct.toFixed(0)}% weight`
           : 'No daytime stress reading',
-      colorLight: '#7C3AED',
-      colorDark: '#A78BFA',
+      colorLight: '#6A7B94',
+      colorDark: '#8E9FB8',
     },
   ];
 
@@ -592,14 +592,14 @@ export function StrainRecoveryBreakdownModal({
                   margin={{ top: 6, right: 18, left: 10, bottom: 2 }}
                 >
                   <CartesianGrid
-                    stroke={isDark ? '#1E293B' : '#E2E8F0'}
+                    stroke={palette.grid}
                     strokeDasharray="3 3"
                     horizontal={false}
                   />
                   <XAxis
                     type="number"
                     domain={[0, 'dataMax + 6']}
-                    tick={{ fontSize: 10, fill: isDark ? '#94A3B8' : '#64748B' }}
+                    tick={{ fontSize: 10, fill: palette.axis }}
                     tickLine={false}
                     axisLine={false}
                   />
@@ -607,11 +607,11 @@ export function StrainRecoveryBreakdownModal({
                     type="category"
                     dataKey="label"
                     width={132}
-                    tick={{ fontSize: 11, fill: isDark ? '#CBD5E1' : '#334155' }}
+                    tick={{ fontSize: 11, fill: palette.textSecondary }}
                     tickLine={false}
                     axisLine={false}
                   />
-                  <Tooltip content={<ContributionTooltip />} cursor={{ fill: isDark ? '#1E293B' : '#F1F5F9', fillOpacity: 0.6 }} />
+                  <Tooltip content={<ContributionTooltip />} cursor={{ fill: palette.elevated, fillOpacity: 0.6 }} />
                   <Bar
                     dataKey="points"
                     radius={[0, 3, 3, 0]}

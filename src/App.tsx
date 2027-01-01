@@ -12,8 +12,6 @@ import {
   KeyRound,
   Database,
   FileCode2,
-  Sun,
-  Moon,
   Download,
   Menu,
   X,
@@ -28,6 +26,8 @@ import { AuthLifecycleView } from './components/AuthLifecycleView';
 import { SchemaPipelineView } from './components/SchemaPipelineView';
 import { ContractsRoadmapView } from './components/ContractsRoadmapView';
 import { buildBlueprintMarkdown, triggerFileDownload } from './utils/exportMarkdown';
+import { ThemeSwitcher } from './components/ThemeSwitcher';
+import type { GateWayTheme } from './components/useChartTheme';
 
 const PRIMARY_NAV_ITEMS: { id: NavSectionId; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'workbench', label: 'Live Dashboard', icon: Activity },
@@ -48,29 +48,30 @@ const NAV_ITEMS = [...PRIMARY_NAV_ITEMS, ...BLUEPRINT_NAV_ITEMS];
 export default function App() {
   const [section, setSection] = useState<NavSectionId>('workbench');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isDark, setIsDark] = useState<boolean>(() => {
+  const [theme, setTheme] = useState<GateWayTheme>(() => {
     try {
       const saved = window.localStorage.getItem('gateway_theme');
-      if (saved === 'light') return false;
-      return true;
+      if (saved === 'jheel-dark' || saved === 'dark') return 'jheel-dark';
+      return 'jheel-light';
     } catch {
-      return true;
+      return 'jheel-light';
     }
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark) {
+    root.setAttribute('data-theme', theme);
+    if (theme === 'jheel-dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
     try {
-      window.localStorage.setItem('gateway_theme', isDark ? 'dark' : 'light');
+      window.localStorage.setItem('gateway_theme', theme);
     } catch {
       // ignore storage errors
     }
-  }, [isDark]);
+  }, [theme]);
 
   const activeNav = NAV_ITEMS.find((n) => n.id === section) ?? NAV_ITEMS[0];
 
@@ -86,7 +87,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900 dark:bg-[#0B111A] dark:text-slate-100">
+    <div className="gateway-shell min-h-screen flex bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Mobile Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -198,15 +199,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsDark((d) => !d)}
-              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
-            </button>
+            <ThemeSwitcher theme={theme} onChange={setTheme} />
             <button
               type="button"
               onClick={handleExportBlueprint}

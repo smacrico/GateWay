@@ -89,7 +89,7 @@ export function SleepArchitectureChart({
   journalByDate?: Map<string, JournalEntry>;
   onSelectDate?: (date: string) => void;
 }) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
   const [windowDays, setWindowDays] = useState<14 | 28 | 90 | 180>(globalWindowDays ?? 28);
 
   useEffect(() => {
@@ -105,9 +105,18 @@ export function SleepArchitectureChart({
     return valid.length > 0 ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
   }, [visible]);
 
-  const colors = isDark
-    ? { grid: '#1E293B', axis: '#94A3B8', deep: '#0F766E', light: '#334155', rem: '#6366F1', awake: '#B45309', debt: '#FBBF24', target: '#475569' }
-    : { grid: '#E2E8F0', axis: '#64748B', deep: '#0F766E', light: '#CBD5E1', rem: '#6366F1', awake: '#F59E0B', debt: '#D97706', target: '#94A3B8' };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    deep: palette.sleepDeep,
+    light: palette.sleepLight,
+    rem: palette.sleepRem,
+    awake: palette.sleepAwake,
+    debt: palette.ripple,
+    target: palette.zeroLine,
+    dotStroke: palette.surface,
+    cursorFill: isDark ? 'rgba(143,161,173,0.1)' : 'rgba(91,110,120,0.06)',
+  };
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-4">
@@ -196,7 +205,7 @@ export function SleepArchitectureChart({
                 />
                 <Tooltip
                   content={<SleepTooltip />}
-                  cursor={{ fill: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.04)' }}
+                  cursor={{ fill: colors.cursorFill }}
                   isAnimationActive={animate}
                   animationDuration={140}
                 />
@@ -231,7 +240,7 @@ export function SleepArchitectureChart({
                   stroke={colors.debt}
                   strokeWidth={2}
                   dot={false}
-                  activeDot={{ r: 4.5, strokeWidth: 2, stroke: isDark ? '#111A26' : '#FFFFFF', fill: colors.debt }}
+                  activeDot={{ r: 4.5, strokeWidth: 2, stroke: colors.dotStroke, fill: colors.debt }}
                   isAnimationActive={animate}
                   animationBegin={220}
                   animationDuration={750}

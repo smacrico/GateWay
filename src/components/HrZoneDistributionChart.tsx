@@ -42,18 +42,18 @@ const ZONE_DEFS: Array<{
   colorLight: string;
   colorDark: string;
 }> = [
-  { id: 'Z1', label: 'Z1', descriptor: 'Recovery', hrrMin: 0.0, hrrMax: 0.6, maxMin: 0.0, maxMax: 0.6, colorLight: '#64748B', colorDark: '#94A3B8' },
-  { id: 'Z2', label: 'Z2', descriptor: 'Aerobic Base', hrrMin: 0.6, hrrMax: 0.7, maxMin: 0.6, maxMax: 0.7, colorLight: '#0D9488', colorDark: '#2DD4BF' },
-  { id: 'Z3', label: 'Z3', descriptor: 'Tempo / Grey Zone', hrrMin: 0.7, hrrMax: 0.8, maxMin: 0.7, maxMax: 0.8, colorLight: '#D97706', colorDark: '#FBBF24' },
-  { id: 'Z4', label: 'Z4', descriptor: 'Threshold', hrrMin: 0.8, hrrMax: 0.9, maxMin: 0.8, maxMax: 0.9, colorLight: '#EA580C', colorDark: '#FB923C' },
-  { id: 'Z5', label: 'Z5', descriptor: 'VO2max / Anaerobic', hrrMin: 0.9, hrrMax: 2.0, maxMin: 0.9, maxMax: 2.0, colorLight: '#E11D48', colorDark: '#FB7185' },
+  { id: 'Z1', label: 'Z1', descriptor: 'Recovery', hrrMin: 0.0, hrrMax: 0.6, maxMin: 0.0, maxMax: 0.6, colorLight: '#95A9B3', colorDark: '#536775' },
+  { id: 'Z2', label: 'Z2', descriptor: 'Aerobic Base', hrrMin: 0.6, hrrMax: 0.7, maxMin: 0.6, maxMax: 0.7, colorLight: '#4A806A', colorDark: '#74A892' },
+  { id: 'Z3', label: 'Z3', descriptor: 'Tempo / Grey Zone', hrrMin: 0.7, hrrMax: 0.8, maxMin: 0.7, maxMax: 0.8, colorLight: '#9E7F43', colorDark: '#C7A972' },
+  { id: 'Z4', label: 'Z4', descriptor: 'Threshold', hrrMin: 0.8, hrrMax: 0.9, maxMin: 0.8, maxMax: 0.9, colorLight: '#B5795E', colorDark: '#C9906F' },
+  { id: 'Z5', label: 'Z5', descriptor: 'VO2max / Anaerobic', hrrMin: 0.9, hrrMax: 2.0, maxMin: 0.9, maxMax: 2.0, colorLight: '#A35E53', colorDark: '#C48176' },
 ];
 
 export function HrZoneDistributionChart({
   activities,
   targets,
 }: HrZoneDistributionChartProps) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
 
   const analysis = useMemo(() => {
     const maxHr = targets.max_hr_bpm >= 130 ? targets.max_hr_bpm : 188;
@@ -203,8 +203,8 @@ export function HrZoneDistributionChart({
     };
   }, [activities, targets.max_hr_bpm, targets.resting_hr_baseline_bpm]);
 
-  const gridColor = isDark ? '#1E293B' : '#E2E8F0';
-  const axisColor = isDark ? '#94A3B8' : '#64748B';
+  const gridColor = palette.grid;
+  const axisColor = palette.axis;
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-5">

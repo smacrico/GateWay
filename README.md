@@ -3,7 +3,7 @@
 **GateWay** is a single-user personal telemetry analytics dashboard and architecture blueprint built around the official **Garmin Connect Personal API** (`personal.connectapi.garmin.com`).
 
 It combines:
-1. A **5-tab Live Dashboard** (`Overview`, `Recovery`, `Load & Activities`, `Correlations & Journal`, and `Sync & Ops`) with a synced global `14d / 28d / 90d / 180d / Custom` date range picker, Morning Readiness Brief, Weekly Summary, Training Readiness score, Overview Garmin HRV trends & stability (`HrvTrendsChart`), Recovery HRV baseline band & z-score deep dive (`HrvBaselineChart`), Strain vs. Recovery breakdown modal, Sleep architecture & 7-day debt, Weight EWMA vs. goal, PMC load, **ACWR injury-risk corridor**, **HR Zone Distribution & Polarized 80/20 split**, interactive **Race Taper Planner & peak form projection**, monthly Training Load Calendar with activity comparison, multi-metric Correlation Explorer, **Journal Tag Impact Report**, persistent SQLite daily journal with **click-any-chart-day quick logging** and event markers, customizable athlete profile targets, threshold alerts, **local CSV/FIT/ZIP quarantine staging**, and CSV/JSON export.
+1. A **5-tab Live Dashboard** (`Overview`, `Recovery`, `Load & Activities`, `Correlations & Journal`, and `Sync & Ops`) with the **jHeel Stillwater** theme switcher (**Morning Fog** light default + **Dusk Lake** dark, `Inter` typography, `16px` rounded cards, soft shadows, and adaptive Recharts palettes), a synced global `14d / 28d / 90d / 180d / Custom` date range picker, Morning Readiness Brief, Weekly Summary, Training Readiness score, Overview Garmin HRV trends & stability (`HrvTrendsChart`), Recovery HRV baseline band & z-score deep dive (`HrvBaselineChart`), Strain vs. Recovery breakdown modal, Sleep architecture & 7-day debt, Weight EWMA vs. goal, PMC load, **ACWR injury-risk corridor**, **HR Zone Distribution & Polarized 80/20 split**, interactive **Race Taper Planner & peak form projection**, monthly Training Load Calendar with activity comparison, multi-metric Correlation Explorer, **Journal Tag Impact Report**, persistent SQLite daily journal with **click-any-chart-day quick logging** and event markers, customizable athlete profile targets, threshold alerts, **local CSV/FIT/ZIP quarantine staging**, and CSV/JSON export.
 2. **Six Architecture Blueprint views** covering the Garmin Connect Personal API capability audit, analytics catalog, target monorepo layout, auth & rate-limit state machine, canonical SQLite DDL, and TypeScript contracts & roadmap (with one-click Markdown blueprint export).
 3. A **Node.js 22+ full-stack backend** (`server.ts`) backed by native **`node:sqlite` in WAL mode**, content-addressed raw payload & quarantine file archiving, pure physiological analytics engines, a server-side read-only Garmin client, atomic `VACUUM INTO` backups, an embedded **local Express mock Garmin server**, and an executable verification suite (`TC-01`–`TC-08`).
 4. Ready-to-use **Windows PowerShell automation** (`scripts/`), a **standalone mock server runner** (`scripts/start-mock-garmin.ts`), and a **Python 3.12+ `.FIT` archive parser worker** (`workers/fit-parser/parse_fit.py`).
@@ -148,7 +148,18 @@ PORT=4000 DATA_DIR=/var/lib/gateway npm start
 | **Correlations & Journal** | Multi-metric Pearson correlation heatmap (same-day / next-day lag toggle) + clickable scatter chart with linear trendline and journal-tagged dots, **Journal Tag Impact Report** (same-day / next-day deltas vs. untagged baseline days across HRV, sleep, RHR, and readiness with small-sample `n < 3` indicators), full Daily Journal manager, and Athlete Profile Targets panel. |
 | **Sync & Ops** | Live API key & SQLite WAL status strip, embedded Mock Garmin Server controls (with fault injection & HTTP request log), Live Sync / Recompute Derived / Atomic WAL Backup triggers, `TC-01`–`TC-08` verification runner, `v_daily_readiness_overview` preview, sync run audit log, local snapshots list, and **Local CSV / FIT / ZIP Quarantine Staging** panel (drag-and-drop upload, header validation, SHA-256 deduplication, status triage, and disk cleanup). |
 
-The top toolbar keeps the **global `14d | 28d | 90d | 180d | Custom` date range picker** synced across all dashboard charts (persisted in `localStorage`, with rolling baselines still calibrated against full history) and provides one-click **CSV / JSON export** for `readiness`, `training_readiness`, `strain_recovery`, `pmc`, `hrv`, `sleep`, `weight`, `activities`, and `journal`.
+The top header bar includes a **swatch-dropdown Theme Switcher** toggling between **Morning Fog** (`jheel-light`, default) and **Dusk Lake** (`jheel-dark`), switching surface tokens, `Inter` body typography, `16px` card corners, soft shadows, and adaptive Recharts palettes (persisted in `localStorage`). The dashboard toolbar keeps the **global `14d | 28d | 90d | 180d | Custom` date range picker** synced across all dashboard charts (persisted in `localStorage`, with rolling baselines still calibrated against full history) and provides one-click **CSV / JSON export** for `readiness`, `training_readiness`, `strain_recovery`, `pmc`, `hrv`, `sleep`, `weight`, `activities`, and `journal`.
+
+### jHeel Stillwater Themes
+
+GateWay ships with two low-halation **jHeel Stillwater** themes selectable from the swatch dropdown in the top bar (persisted under `localStorage["gateway_theme"]`, with legacy `"dark"`/`"light"` values migrated automatically):
+
+| Theme | Attribute | Default | Canvas / Surface / Elevated | Accent & States (Still / Ripple / Choppy) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Morning Fog** | `data-theme="jheel-light"` | Yes | `#EEF2F3` / `#F7F9FA` / `#E6ECEE` | `#3B7A91` · `#4A806A` / `#9E7F43` / `#A35E53` |
+| **Dusk Lake** | `data-theme="jheel-dark"` | No | `#12181E` / `#1A232B` / `#232F3A` | `#6BA3BE` · `#74A892` / `#C7A972` / `#C48176` |
+
+Both modes pair **`Inter`** body typography with **`JetBrains Mono`** tabular figures, **`16px`** rounded cards (`--radius-card`), **`10px`** inputs/controls (`--radius-input`), gentle shadows (`--shadow-soft` / `--shadow-tooltip`), muted journal markers, and theme-adaptive Recharts lines, bands, gridlines, axes, and tooltips (respecting `prefers-reduced-motion`).
 
 ### Local Express Mock Garmin Server
 
@@ -301,7 +312,8 @@ If you explicitly want zero external backend host and everything inside Vercel:
 │   └── register-task.ps1             # Windows Task Scheduler daily incremental sync registration
 ├── workers/fit-parser/parse_fit.py   # Python 3.12+ .ZIP/.FIT binary parser worker
 ├── src/
-│   ├── App.tsx                       # Dual-theme sidebar shell, breadcrumb bar, Markdown blueprint export
+│   ├── index.css                     # jHeel Stillwater CSS tokens, Inter/JetBrains Mono fonts & shell skin
+│   ├── App.tsx                       # jHeel Stillwater sidebar shell, theme state, breadcrumb bar & Markdown export
 │   ├── components/
 │   │   ├── LiveWorkbenchView.tsx     # 5-tab Live Dashboard shell & synced global date range
 │   │   ├── GlobalDateRangePicker.tsx # 14d/28d/90d/180d presets + custom calendar range popover
@@ -327,7 +339,8 @@ If you explicitly want zero external backend host and everything inside Vercel:
 │   │   ├── QuickJournalModal.tsx     # Accessible modal for click-to-edit day logging across charts
 │   │   ├── AthleteTargetsPanel.tsx   # Sleep goal, weekly volume, weight goal & HR targets
 │   │   ├── QuarantineImportPanel.tsx # Local CSV/FIT/ZIP quarantine staging UI in Sync & Ops
-│   │   ├── useChartTheme.ts          # Shared dark/light chart palette & date helpers
+│   │   ├── ThemeSwitcher.tsx         # Swatch-dropdown jHeel Stillwater switcher (Morning Fog / Dusk Lake)
+│   │   ├── useChartTheme.ts          # Shared jHeel Stillwater chart palette, theme hook & date helpers
 │   │   └── *View.tsx                 # Architecture blueprint views (Overview, API Audit, Analytics, Monorepo, Auth, Schema, Contracts)
 │   ├── data/                         # Blueprint datasets (API catalog, analytics, monorepo, auth, schema, contracts)
 │   └── utils/

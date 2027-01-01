@@ -70,7 +70,7 @@ function classifyAcwr(value: number | null): { zone: AcwrRow['zone']; label: str
 }
 
 export function AcwrChart({ data, journalByDate, onSelectDate }: AcwrChartProps) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
 
   const rows = useMemo<AcwrRow[]>(() => {
     return data.map((pt) => {
@@ -113,27 +113,17 @@ export function AcwrChart({ data, journalByDate, onSelectDate }: AcwrChartProps)
     };
   }, [rows]);
 
-  const colors = isDark
-    ? {
-        grid: '#1E293B',
-        axis: '#94A3B8',
-        line: '#E2E8F0',
-        sweetSpot: '#10B981',
-        caution: '#F59E0B',
-        danger: '#F43F5E',
-        detrain: '#38BDF8',
-        loadBar: '#334155',
-      }
-    : {
-        grid: '#E2E8F0',
-        axis: '#64748B',
-        line: '#0F172A',
-        sweetSpot: '#059669',
-        caution: '#D97706',
-        danger: '#E11D48',
-        detrain: '#0284C7',
-        loadBar: '#CBD5E1',
-      };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    line: palette.textPrimary,
+    sweetSpot: palette.still,
+    caution: palette.ripple,
+    danger: palette.choppy,
+    detrain: palette.accent,
+    loadBar: palette.loadBar,
+    dotStroke: palette.surface,
+  };
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-5">
@@ -334,7 +324,7 @@ export function AcwrChart({ data, journalByDate, onSelectDate }: AcwrChartProps)
                   activeDot={{
                     r: 4.5,
                     strokeWidth: 2,
-                    stroke: isDark ? '#111A26' : '#FFFFFF',
+                    stroke: colors.dotStroke,
                     fill: colors.line,
                   }}
                   isAnimationActive={animate}

@@ -250,7 +250,7 @@ export function HrvBaselineChart({
   journalByDate?: Map<string, JournalEntry>;
   onSelectDate?: (date: string) => void;
 }) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
   const [windowDays, setWindowDays] = useState<WindowOption>(globalWindowDays ?? 90);
   const [viewMode, setViewMode] = useState<ViewMode>('split');
   const [bandSource, setBandSource] = useState<BandSource>('garmin');
@@ -405,45 +405,27 @@ export function HrvBaselineChart({
   const selectedMeta = selectedPoint ? classifyAdaptation(selectedPoint.zScore, selectedPoint.confidence) : null;
   const latestMeta = latest ? classifyAdaptation(latest.zScore, latest.confidence) : null;
 
-  const colors = isDark
-    ? {
-        grid: '#1E293B',
-        axis: '#94A3B8',
-        band: '#14B8A6',
-        mid: '#5EEAD4',
-        nightly: '#64748B',
-        peak: '#94A3B8',
-        avg: '#2DD4BF',
-        zLine: '#A78BFA',
-        zero: '#475569',
-        zStrain: '#FB7185',
-        zBelow: '#FBBF24',
-        zBalanced: '#64748B',
-        zElevated: '#2DD4BF',
-        zPeak: '#34D399',
-        zoneBal: '#14B8A6',
-        zoneWarn: '#F43F5E',
-        zonePeak: '#10B981',
-      }
-    : {
-        grid: '#E2E8F0',
-        axis: '#64748B',
-        band: '#0D9488',
-        mid: '#0F766E',
-        nightly: '#94A3B8',
-        peak: '#64748B',
-        avg: '#0F766E',
-        zLine: '#7C3AED',
-        zero: '#94A3B8',
-        zStrain: '#E11D48',
-        zBelow: '#D97706',
-        zBalanced: '#94A3B8',
-        zElevated: '#0D9488',
-        zPeak: '#059669',
-        zoneBal: '#0D9488',
-        zoneWarn: '#E11D48',
-        zonePeak: '#059669',
-      };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    band: palette.accent,
+    mid: palette.accent,
+    nightly: palette.muted,
+    peak: palette.secondarySeries,
+    avg: palette.accent,
+    zLine: palette.secondarySeries,
+    zero: palette.zeroLine,
+    zStrain: palette.choppy,
+    zBelow: palette.ripple,
+    zBalanced: palette.muted,
+    zElevated: palette.accent,
+    zPeak: palette.still,
+    zoneBal: palette.accent,
+    zoneWarn: palette.choppy,
+    zonePeak: palette.still,
+    dotStroke: palette.surface,
+    cursorFill: isDark ? 'rgba(143,161,173,0.1)' : 'rgba(91,110,120,0.06)',
+  };
 
   const getZBarColor = (z: number | null): string => {
     if (z === null) return colors.zBalanced;
@@ -754,7 +736,7 @@ export function HrvBaselineChart({
                           activeDot={{
                             r: 3.5,
                             strokeWidth: 1.5,
-                            stroke: isDark ? '#111A26' : '#FFFFFF',
+                            stroke: colors.dotStroke,
                             fill: colors.peak,
                           }}
                           connectNulls
@@ -776,7 +758,7 @@ export function HrvBaselineChart({
                           activeDot={{
                             r: 4,
                             strokeWidth: 2,
-                            stroke: isDark ? '#111A26' : '#FFFFFF',
+                            stroke: colors.dotStroke,
                             fill: colors.nightly,
                           }}
                           connectNulls={false}
@@ -794,7 +776,7 @@ export function HrvBaselineChart({
                         activeDot={{
                           r: 4.5,
                           strokeWidth: 2,
-                          stroke: isDark ? '#111A26' : '#FFFFFF',
+                          stroke: colors.dotStroke,
                           fill: colors.avg,
                         }}
                         connectNulls
@@ -887,7 +869,7 @@ export function HrvBaselineChart({
                       />
                       <Tooltip
                         content={<ZScoreTooltip />}
-                        cursor={{ fill: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.04)' }}
+                        cursor={{ fill: colors.cursorFill }}
                         isAnimationActive={animate}
                         animationDuration={140}
                       />
@@ -945,7 +927,7 @@ export function HrvBaselineChart({
                         activeDot={{
                           r: 4,
                           strokeWidth: 2,
-                          stroke: isDark ? '#111A26' : '#FFFFFF',
+                          stroke: colors.dotStroke,
                           fill: colors.zLine,
                         }}
                         connectNulls
@@ -1065,7 +1047,7 @@ export function HrvBaselineChart({
                       stroke={colors.nightly}
                       strokeWidth={1.2}
                       dot={windowDays <= 28 ? { r: 2, fill: colors.nightly, strokeWidth: 0 } : false}
-                      activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#111A26' : '#FFFFFF', fill: colors.nightly }}
+                      activeDot={{ r: 4, strokeWidth: 2, stroke: colors.dotStroke, fill: colors.nightly }}
                       connectNulls={false}
                       isAnimationActive={animate}
                       animationBegin={80}
@@ -1079,7 +1061,7 @@ export function HrvBaselineChart({
                     stroke={colors.avg}
                     strokeWidth={2.25}
                     dot={false}
-                    activeDot={{ r: 4.5, strokeWidth: 2, stroke: isDark ? '#111A26' : '#FFFFFF', fill: colors.avg }}
+                    activeDot={{ r: 4.5, strokeWidth: 2, stroke: colors.dotStroke, fill: colors.avg }}
                     connectNulls
                     isAnimationActive={animate}
                     animationBegin={160}
@@ -1093,7 +1075,7 @@ export function HrvBaselineChart({
                     strokeWidth={1.6}
                     strokeDasharray="4 3"
                     dot={false}
-                    activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#111A26' : '#FFFFFF', fill: colors.zLine }}
+                    activeDot={{ r: 4, strokeWidth: 2, stroke: colors.dotStroke, fill: colors.zLine }}
                     connectNulls
                     isAnimationActive={animate}
                     animationBegin={220}

@@ -41,7 +41,7 @@ function diffDaysIso(fromIso: string, toIso: string): number {
 }
 
 export function RaceTaperPlanner({ pmc }: RaceTaperPlannerProps) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
   const latest = pmc.length > 0 ? pmc[pmc.length - 1] : null;
   const anchorDate = latest?.date ?? new Date().toISOString().slice(0, 10);
 
@@ -149,25 +149,15 @@ export function RaceTaperPlanner({ pmc }: RaceTaperPlannerProps) {
     };
   }, [latest, pmc, daysUntilRace, taperDays, volumeReductionPct]);
 
-  const colors = isDark
-    ? {
-        grid: '#1E293B',
-        axis: '#94A3B8',
-        ctl: '#2DD4BF',
-        atl: '#FBBF24',
-        tsb: '#818CF8',
-        peakBand: '#10B981',
-        raceLine: '#F43F5E',
-      }
-    : {
-        grid: '#E2E8F0',
-        axis: '#64748B',
-        ctl: '#0F766E',
-        atl: '#D97706',
-        tsb: '#4F46E5',
-        peakBand: '#059669',
-        raceLine: '#E11D48',
-      };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    ctl: palette.accent,
+    atl: palette.ripple,
+    tsb: palette.secondarySeries,
+    peakBand: palette.still,
+    raceLine: palette.choppy,
+  };
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-5">

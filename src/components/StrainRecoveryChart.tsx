@@ -187,7 +187,7 @@ export function StrainRecoveryChart({
   journalByDate?: Map<string, JournalEntry>;
   onSelectJournalDate?: (date: string) => void;
 }) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
   const [windowDays, setWindowDays] = useState<14 | 28 | 90 | 180>(globalWindowDays ?? 28);
   const [showStrain, setShowStrain] = useState(true);
   const [showRecovery, setShowRecovery] = useState(true);
@@ -210,23 +210,15 @@ export function StrainRecoveryChart({
 
   const latestMeta = latest ? formatStrainRecoveryState(latest.stateLabel) : null;
 
-  const colors = isDark
-    ? {
-        grid: '#1E293B',
-        axis: '#94A3B8',
-        strain: '#F59E0B',
-        recovery: '#2DD4BF',
-        balance: '#A78BFA',
-        zero: '#475569',
-      }
-    : {
-        grid: '#E2E8F0',
-        axis: '#64748B',
-        strain: '#D97706',
-        recovery: '#0F766E',
-        balance: '#7C3AED',
-        zero: '#94A3B8',
-      };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    strain: palette.ripple,
+    recovery: palette.still,
+    balance: palette.secondarySeries,
+    zero: palette.zeroLine,
+    dotStroke: palette.surface,
+  };
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-4">
@@ -497,7 +489,7 @@ export function StrainRecoveryChart({
                     activeDot={{
                       r: 4.5,
                       strokeWidth: 2,
-                      stroke: isDark ? '#111A26' : '#FFFFFF',
+                      stroke: colors.dotStroke,
                       fill: colors.recovery,
                     }}
                     connectNulls
@@ -518,7 +510,7 @@ export function StrainRecoveryChart({
                     activeDot={{
                       r: 4,
                       strokeWidth: 2,
-                      stroke: isDark ? '#111A26' : '#FFFFFF',
+                      stroke: colors.dotStroke,
                       fill: colors.balance,
                     }}
                     connectNulls

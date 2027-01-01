@@ -61,7 +61,7 @@ export function JournalTagImpactReport({
   rangeStartDate,
   rangeEndDate,
 }: JournalTagImpactReportProps) {
-  const { isDark, animate } = useChartTheme();
+  const { palette, animate } = useChartTheme();
   const [scope, setScope] = useState<'all' | 'range'>('all');
   const [lag, setLag] = useState<0 | 1>(1);
   const [metric, setMetric] = useState<ImpactMetricKey>('hrv');
@@ -194,10 +194,10 @@ export function JournalTagImpactReport({
   }, [hrv, sleep, rhr, trainingReadiness, journal, scope, rangeStartDate, rangeEndDate, lag, metric]);
 
   const meta = METRIC_META[metric];
-  const gridColor = isDark ? '#1E293B' : '#E2E8F0';
-  const axisColor = isDark ? '#94A3B8' : '#64748B';
-  const posColor = isDark ? '#34D399' : '#059669';
-  const negColor = isDark ? '#FB7185' : '#E11D48';
+  const gridColor = palette.grid;
+  const axisColor = palette.axis;
+  const posColor = palette.still;
+  const negColor = palette.choppy;
 
   const formatDelta = (val: number | null, key: ImpactMetricKey): string => {
     if (val === null) return '—';
@@ -331,9 +331,10 @@ export function JournalTagImpactReport({
                   }}
                   contentStyle={{
                     fontSize: '11px',
-                    backgroundColor: isDark ? '#0E1621' : '#FFFFFF',
-                    borderColor: isDark ? '#334155' : '#E2E8F0',
-                    borderRadius: '6px',
+                    backgroundColor: palette.elevated,
+                    borderColor: palette.border,
+                    color: palette.textPrimary,
+                    borderRadius: '10px',
                   }}
                 />
                 <Bar dataKey="selectedDelta" radius={[3, 3, 3, 3]} maxBarSize={22} isAnimationActive={animate}>

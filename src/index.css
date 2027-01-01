@@ -2,14 +2,98 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* =========================================================================
+   jHeel Stillwater Design Tokens
+   Low-halation palettes avoiding pure #000000 / #FFFFFF contrast
+   ========================================================================= */
+:root,
+:root[data-theme="jheel-light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #EEF2F3;
+  --bg-surface: #F7F9FA;
+  --bg-elevated: #E6ECEE;
+  --border-subtle: #D2DCE0;
+
+  /* Typography */
+  --text-primary: #243138;
+  --text-secondary: #5B6E78;
+  --text-muted: #7C8F98;
+
+  /* Brand & Data */
+  --accent-primary: #3B7A91;
+  --accent-glow: rgba(59, 122, 145, 0.12);
+  --accent-band: rgba(59, 122, 145, 0.10);
+
+  /* Semantic Lake States */
+  --state-still: #4A806A;
+  --state-still-bg: rgba(74, 128, 106, 0.13);
+  --state-ripple: #9E7F43;
+  --state-ripple-bg: rgba(158, 127, 67, 0.13);
+  --state-choppy: #A35E53;
+  --state-choppy-bg: rgba(163, 94, 83, 0.13);
+
+  /* Layout & Comfort */
+  --radius-card: 16px;
+  --radius-input: 10px;
+  --shadow-soft: 0 8px 24px rgba(36, 49, 56, 0.06);
+  --shadow-tooltip: 0 6px 18px rgba(36, 49, 56, 0.12);
+}
+
+:root[data-theme="jheel-dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #12181E;
+  --bg-surface: #1A232B;
+  --bg-elevated: #232F3A;
+  --border-subtle: #2B3945;
+
+  /* Typography */
+  --text-primary: #D8E2E8;
+  --text-secondary: #8FA1AD;
+  --text-muted: #647682;
+
+  /* Brand & Data */
+  --accent-primary: #6BA3BE;
+  --accent-glow: rgba(107, 163, 190, 0.14);
+  --accent-band: rgba(107, 163, 190, 0.10);
+
+  /* Semantic Lake States */
+  --state-still: #74A892;
+  --state-still-bg: rgba(116, 168, 146, 0.13);
+  --state-ripple: #C7A972;
+  --state-ripple-bg: rgba(199, 169, 114, 0.13);
+  --state-choppy: #C48176;
+  --state-choppy-bg: rgba(196, 129, 118, 0.14);
+
+  /* Layout & Comfort */
+  --radius-card: 16px;
+  --radius-input: 10px;
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.22);
+  --shadow-tooltip: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   code,
@@ -18,13 +102,10 @@
     font-family: var(--font-mono);
   }
 
-  .tabular-nums {
+  .tabular-nums,
+  .metric-value {
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Subtle dark-mode optical compensation for readability */
-  .dark body {
-    letter-spacing: 0.008em;
+    letter-spacing: -0.02em;
   }
 
   /* Calm, accessible scrollbars */
@@ -36,12 +117,156 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background-color: rgba(100, 116, 139, 0.28);
+    background-color: color-mix(in srgb, var(--text-muted) 40%, transparent);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(100, 116, 139, 0.45);
+    background-color: color-mix(in srgb, var(--text-muted) 65%, transparent);
   }
+}
+
+/* =========================================================================
+   Cohesive jHeel Stillwater Skin Mapping
+   Applies soft lake surfaces, hairline borders, 16px card corners, 10px
+   controls, and gentle shadows across all dashboard and blueprint views.
+   ========================================================================= */
+.gateway-shell {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.gateway-shell aside,
+.gateway-shell > div > header {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.gateway-shell > div > header {
+  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+}
+
+/* Cards & primary panels */
+.gateway-shell main section.rounded-lg,
+.gateway-shell main div.rounded-lg.border {
+  border-radius: var(--radius-card);
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gateway-shell main .bg-white,
+.gateway-shell main .dark\:bg-\[\#111A26\]:where(.dark, .dark *),
+.gateway-shell main .dark\:bg-\[\#0E1621\]:where(.dark, .dark *) {
+  background-color: var(--bg-surface);
+}
+
+.gateway-shell main .bg-slate-50,
+.gateway-shell main .bg-slate-50\/40,
+.gateway-shell main .bg-slate-50\/50,
+.gateway-shell main .bg-slate-50\/60,
+.gateway-shell main .bg-slate-50\/70,
+.gateway-shell main .bg-slate-100,
+.gateway-shell main .dark\:bg-\[\#0B111A\]:where(.dark, .dark *),
+.gateway-shell main .dark\:bg-\[\#0B111A\]\/40:where(.dark, .dark *),
+.gateway-shell main .dark\:bg-\[\#0B111A\]\/50:where(.dark, .dark *),
+.gateway-shell main .dark\:bg-\[\#0B111A\]\/60:where(.dark, .dark *),
+.gateway-shell main .dark\:bg-\[\#0D1520\]:where(.dark, .dark *),
+.gateway-shell main .dark\:bg-slate-800\/80:where(.dark, .dark *) {
+  background-color: var(--bg-elevated);
+}
+
+/* Soft borders & dividers */
+.gateway-shell main .border-slate-200,
+.gateway-shell main .border-slate-100,
+.gateway-shell main .border-slate-300,
+.gateway-shell main .dark\:border-slate-800:where(.dark, .dark *),
+.gateway-shell main .dark\:border-slate-700:where(.dark, .dark *),
+.gateway-shell main .divide-slate-200 > :not(:first-child),
+.gateway-shell main .divide-slate-100 > :not(:first-child),
+.gateway-shell main .dark\:divide-slate-800:where(.dark, .dark *) > :not(:first-child),
+.gateway-shell main .dark\:divide-slate-800\/70:where(.dark, .dark *) > :not(:first-child) {
+  border-color: var(--border-subtle);
+}
+
+/* Typography hierarchy */
+.gateway-shell .text-slate-900,
+.gateway-shell .dark\:text-slate-100:where(.dark, .dark *) {
+  color: var(--text-primary);
+}
+.gateway-shell .text-slate-700,
+.gateway-shell .text-slate-600,
+.gateway-shell .dark\:text-slate-300:where(.dark, .dark *),
+.gateway-shell .dark\:text-slate-400:where(.dark, .dark *) {
+  color: var(--text-secondary);
+}
+.gateway-shell .text-slate-500,
+.gateway-shell .text-slate-400,
+.gateway-shell .dark\:text-slate-500:where(.dark, .dark *) {
+  color: var(--text-muted);
+}
+
+/* Soften semantic accent & state text */
+.gateway-shell .text-teal-700,
+.gateway-shell .text-teal-800,
+.gateway-shell .dark\:text-teal-400:where(.dark, .dark *),
+.gateway-shell .dark\:text-teal-300:where(.dark, .dark *) {
+  color: var(--accent-primary);
+}
+
+.gateway-shell .text-emerald-700,
+.gateway-shell .dark\:text-emerald-400:where(.dark, .dark *) {
+  color: var(--state-still);
+}
+
+.gateway-shell .text-amber-700,
+.gateway-shell .dark\:text-amber-400:where(.dark, .dark *) {
+  color: var(--state-ripple);
+}
+
+.gateway-shell .text-rose-700,
+.gateway-shell .dark\:text-rose-400:where(.dark, .dark *) {
+  color: var(--state-choppy);
+}
+
+/* Primary action buttons & active nav items */
+.gateway-shell .bg-teal-700,
+.gateway-shell .dark\:bg-teal-600:where(.dark, .dark *) {
+  background-color: var(--accent-primary);
+  color: #F7F9FA;
+}
+.gateway-shell .bg-teal-700:hover,
+.gateway-shell .dark\:bg-teal-600:where(.dark, .dark *):hover {
+  filter: brightness(1.06);
+}
+.gateway-shell aside .bg-teal-50,
+.gateway-shell aside .dark\:bg-teal-950\/50:where(.dark, .dark *) {
+  background-color: var(--accent-glow);
+  color: var(--text-primary);
+}
+
+/* Controls: 10px radius for calm tactile feel */
+.gateway-shell input:not([type="range"]):not([type="checkbox"]),
+.gateway-shell select,
+.gateway-shell textarea {
+  border-radius: var(--radius-input);
+  border-color: var(--border-subtle);
+}
+.gateway-shell input:not([type="range"]):focus,
+.gateway-shell select:focus,
+.gateway-shell textarea:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Modals adopt jHeel elevated surface & soft shadow */
+.gateway-shell [role="dialog"] > div {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-tooltip);
 }
 
 @media (prefers-reduced-motion: reduce) {

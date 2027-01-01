@@ -44,7 +44,7 @@ This document captures the technical architecture, security boundaries, data lif
 └───────┬──────────────────────────┬─────────────────────┘
         │                          │
         ▼                          ▼
-  data/ (gitignored)        React SPA (src/) — Dual Theme
+  data/ (gitignored)        React SPA (src/) — jHeel Stillwater Themes
   ├─ raw/json/*.json.gz     ├─ Live Dashboard (5 tabs, synced custom/preset range)
   ├─ raw/fit/*.zip          │  ├─ Overview (brief, alerts, weekly, readiness, HRV trends)
   ├─ quarantine/*           │  ├─ Recovery (HRV band/z, strain/recovery modal, sleep, weight)
@@ -180,7 +180,41 @@ Implementation: `server/syncEngine.ts`, `server/sqliteStore.ts`, `schemas/migrat
 
 ---
 
-## 9. Local Mock Garmin Server & Fault-Injection Harness
+## 9. jHeel Stillwater Theme System & Design Tokens
+
+Implementation: `index.html`, `src/index.css`, `src/App.tsx`, `src/components/ThemeSwitcher.tsx`, `src/components/useChartTheme.ts`, and `src/utils/journalMeta.ts`.
+
+### Theme Architecture
+- **Pre-Hydration Boot (`index.html`):** Defaults `<html lang="en" data-theme="jheel-light">`, loads Google Fonts **`Inter`** (300–700) and **`JetBrains Mono`** (400–600), and runs a tiny inline script before React mounts to read `localStorage["gateway_theme"]` (migrating legacy `'dark'` → `'jheel-dark'`, defaulting everything else to `'jheel-light'`) to prevent flash of wrong theme.
+- **Dual-Attribute Sync (`src/App.tsx`):** Tailwind CSS v4 uses `@custom-variant dark (&:where(.dark, .dark *));`. Changing the theme updates **both** `document.documentElement.setAttribute('data-theme', theme)` and `classList.toggle('dark', theme === 'jheel-dark')`, then persists `gateway_theme` to `localStorage`.
+- **Top-Bar Swatch Dropdown (`ThemeSwitcher.tsx`):** Accessible `role="menu"` / `role="menuitemradio"` popover offering **only** **Morning Fog** (`jheel-light`) and **Dusk Lake** (`jheel-dark`) with 2×2 color swatches, outside-click dismissal, and `Escape` keyboard closing.
+- **Reactive Chart Palette (`useChartTheme.ts`):** Uses a `MutationObserver` watching both `class` and `data-theme` on `<html>`. Exports `GateWayTheme`, `JheelChartPalette`, and `getChartPalette(theme)` along with `isDark` (backwards-compatible) and `animate` (`!prefersReducedMotion`). All Recharts components (`PerformanceManagementChart`, `AcwrChart`, `HrZoneDistributionChart`, `RaceTaperPlanner`, `HrvTrendsChart`, `HrvBaselineChart`, `StrainRecoveryChart`, `StrainRecoveryBreakdownModal`, `SleepArchitectureChart`, `WeightTrendChart`, `TrainingReadinessWidget`, `CorrelationExplorer`, `JournalTagImpactReport`) read lines, baseline corridors, gridlines, axes, dot strokes, cursors, and tooltips directly from `palette`.
+- **Journal Marker Harmony (`src/utils/journalMeta.ts`):** Light/dark marker hexes (`markerColorLight` / `markerColorDark`) use muted lake-compatible tones matching the semantic state palette.
+
+### Design Token Reference (`src/index.css`)
+| Token | Morning Fog (`jheel-light`, default) | Dusk Lake (`jheel-dark`) | Purpose |
+| :--- | :--- | :--- | :--- |
+| `--bg-canvas` | `#EEF2F3` | `#12181E` | Outer page backdrop |
+| `--bg-surface` | `#F7F9FA` | `#1A232B` | Cards, sidebar, header, modals |
+| `--bg-elevated` | `#E6ECEE` | `#232F3A` | Inset strips, controls, tooltips |
+| `--border-subtle` | `#D2DCE0` | `#2B3945` | Hairline borders, dividers, chart grids |
+| `--text-primary` | `#243138` | `#D8E2E8` | Headings & primary values |
+| `--text-secondary` | `#5B6E78` | `#8FA1AD` | Body copy & chart axis ticks |
+| `--text-muted` | `#7C8F98` | `#647682` | Captions, metadata & zero lines |
+| `--accent-primary` | `#3B7A91` | `#6BA3BE` | Primary series, buttons & active focus |
+| `--state-still` | `#4A806A` | `#74A892` | Optimal / restored / sweet spot |
+| `--state-ripple` | `#9E7F43` | `#C7A972` | Monitor / mild load / caution |
+| `--state-choppy` | `#A35E53` | `#C48176` | Rest / strain / spike risk |
+| `--radius-card` | `16px` | `16px` | Cards, primary panels & modal dialogs |
+| `--radius-input` | `10px` | `10px` | Text inputs, selects, textareas & switcher |
+| `--shadow-soft` | `0 8px 24px rgba(36,49,56,0.06)` | `0 4px 20px rgba(0,0,0,0.22)` | Low-contrast card elevation |
+| `--shadow-tooltip` | `0 6px 18px rgba(36,49,56,0.12)` | `0 6px 18px rgba(0,0,0,0.35)` | Dropdown menus, tooltips & dialogs |
+
+All rules are scoped under `.gateway-shell` to keep surfaces, borders, semantic text tones, focus rings, and scrollbars cohesive across every dashboard and blueprint view while honoring `@media (prefers-reduced-motion: reduce)`.
+
+---
+
+## 10. Local Mock Garmin Server & Fault-Injection Harness
 
 Implementation: `server/mockGarminServer.ts`, `scripts/start-mock-garmin.ts`, and `/api/mock/*` routes in `server.ts`.
 
@@ -192,7 +226,7 @@ Implementation: `server/mockGarminServer.ts`, `scripts/start-mock-garmin.ts`, an
 
 ---
 
-## 10. Deployment Topologies & Vercel Compatibility
+## 11. Deployment Topologies & Vercel Compatibility
 
 ### Why Pure Serverless Cannot Host `node:sqlite` WAL Directly
 GateWay's current runtime expects:
@@ -213,7 +247,7 @@ Vercel Serverless Functions provide an ephemeral, read-only filesystem (outside 
 
 ---
 
-## 11. Security Boundaries Checklist
+## 12. Security Boundaries Checklist
 
 - **Credential Isolation:** Secrets exist strictly in server `process.env` (or OS keychain locally). Never prefixed with `VITE_`, never entered in browser forms, never logged.
 - **SSRF & Verb Guard:** Live outbound requests validate `url.protocol === 'https:'` and exact membership in `REGION_HOSTS` (`personal.connectapi.garmin.com` / `personal.connectapi.garmin.cn`), permitting only `GET` for data fetches. `validateLoopbackUrl()` permits HTTP overrides *exclusively* for `http://127.0.0.1:<port>` mock testing.
@@ -223,12 +257,12 @@ Vercel Serverless Functions provide an ephemeral, read-only filesystem (outside 
 
 ---
 
-## 12. Gated Delivery Milestones
+## 13. Gated Delivery Milestones
 
 1. **Milestone 1 — Auth Vault & Live OpenAPI Spike:** Confirm `[VERIFY IN SWAGGER/DOCS]` paths, key exchange, expiry alerts, and zero secret leaks.
 2. **Milestone 2 — Immutable Raw Archiver & Backfill Engine:** Idempotent chunked backfill, SHA-256 dedupe, `404` tombstones, `429` resilience.
 3. **Milestone 3 — Incremental Scheduler & Python `.FIT` Worker:** Daily overlap sync, sequential `.FIT` downloads, zip-bomb-safe parsing, `device_info` cutovers.
 4. **Milestone 4 — SQLite Normalization, Pure Analytics & Views:** WAL DDL, versioned `derived_metrics`, DST/sentinel accuracy, atomic `VACUUM INTO` backups.
-5. **Milestone 5 — Calm Dark/Light Analytics Dashboard:** 5-tab Live Dashboard, synced global ranges, journal markers, targets recompute, correlation explorer, load calendar, CSV/JSON export, and expiry banners.
+5. **Milestone 5 — Calm jHeel Stillwater Analytics Dashboard:** 5-tab Live Dashboard with **Morning Fog** (default) / **Dusk Lake** swatch theme switcher, `Inter` typography, `16px` rounded cards, adaptive Recharts palettes, synced global ranges, journal markers, targets recompute, correlation explorer, load calendar, CSV/JSON export, and expiry banners.
 
 Refer to `server/verifySuite.ts` and the **Sync & Ops** tab to execute the automated verification suite (`TC-01`–`TC-08`) covering these gates.

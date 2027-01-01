@@ -42,36 +42,36 @@ const TIER_META: Record<
 > = {
   prime: {
     label: 'Prime',
-    strokeLight: '#059669',
-    strokeDark: '#34D399',
+    strokeLight: '#4A806A',
+    strokeDark: '#74A892',
     textClass: 'text-emerald-700 dark:text-emerald-400',
     guidance: 'All major readiness reserves align strongly — ideal day for high-intensity or key progression work.',
   },
   high: {
     label: 'High',
-    strokeLight: '#0F766E',
-    strokeDark: '#2DD4BF',
+    strokeLight: '#3B7A91',
+    strokeDark: '#6BA3BE',
     textClass: 'text-teal-700 dark:text-teal-400',
     guidance: 'Solid recovery capacity across your signals — well positioned to execute planned training load.',
   },
   moderate: {
     label: 'Moderate',
-    strokeLight: '#D97706',
-    strokeDark: '#FBBF24',
+    strokeLight: '#9E7F43',
+    strokeDark: '#C7A972',
     textClass: 'text-amber-700 dark:text-amber-400',
     guidance: 'Readiness is serviceable but slightly constrained — keep intensity controlled and monitor perceived effort.',
   },
   low: {
     label: 'Low',
-    strokeLight: '#EA580C',
-    strokeDark: '#FB923C',
+    strokeLight: '#B5795E',
+    strokeDark: '#C9906F',
     textClass: 'text-orange-700 dark:text-orange-400',
     guidance: 'Accumulated strain or incomplete recovery is suppressing readiness — favor Zone 1–2 aerobic movement.',
   },
   poor: {
     label: 'Poor',
-    strokeLight: '#BE123C',
-    strokeDark: '#FB7185',
+    strokeLight: '#A35E53',
+    strokeDark: '#C48176',
     textClass: 'text-rose-700 dark:text-rose-400',
     guidance: 'Multiple recovery pillars are deeply depleted — prioritize rest, hydration, and earlier sleep.',
   },
@@ -171,7 +171,7 @@ function ReadinessDial({
   const meta = formatTrainingReadinessTier(tier);
   const clamped = Math.max(1, Math.min(100, score));
   const strokeColor = isDark ? meta.strokeDark : meta.strokeLight;
-  const trackColor = isDark ? '#1E293B' : '#E2E8F0';
+  const trackColor = isDark ? '#2B3945' : '#D2DCE0';
 
   // 240-degree radial gauge arc centered at (80, 80) with radius 62
   const r = 62;
@@ -247,7 +247,7 @@ export function TrainingReadinessWidget({
   data: TrainingReadinessPoint[];
   globalWindowDays?: 14 | 28 | 90 | 180;
 }) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
   const [windowDays, setWindowDays] = useState<14 | 28 | 90>(
     globalWindowDays === 14 || globalWindowDays === 28 || globalWindowDays === 90 ? globalWindowDays : 28
   );
@@ -328,9 +328,13 @@ export function TrainingReadinessWidget({
     ];
   }, [latest]);
 
-  const colors = isDark
-    ? { grid: '#1E293B', axis: '#94A3B8', stroke: meta?.strokeDark ?? '#2DD4BF', ref: '#475569' }
-    : { grid: '#E2E8F0', axis: '#64748B', stroke: meta?.strokeLight ?? '#0F766E', ref: '#94A3B8' };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    stroke: isDark ? (meta?.strokeDark ?? palette.accent) : (meta?.strokeLight ?? palette.accent),
+    ref: palette.zeroLine,
+    dotStroke: palette.surface,
+  };
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-5">
@@ -491,7 +495,7 @@ export function TrainingReadinessWidget({
                     activeDot={{
                       r: 4,
                       strokeWidth: 2,
-                      stroke: isDark ? '#111A26' : '#FFFFFF',
+                      stroke: colors.dotStroke,
                       fill: colors.stroke,
                     }}
                     isAnimationActive={animate}

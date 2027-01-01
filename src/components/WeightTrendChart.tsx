@@ -73,7 +73,7 @@ export function WeightTrendChart({
   goalKgOverride?: number;
   globalWindowDays?: 14 | 28 | 90 | 180;
 }) {
-  const { isDark, animate } = useChartTheme();
+  const { palette, animate } = useChartTheme();
   const [goalKg, setGoalKg] = useState<number>(() => {
     if (goalKgOverride !== undefined && Number.isFinite(goalKgOverride)) return goalKgOverride;
     try {
@@ -112,9 +112,14 @@ export function WeightTrendChart({
     return [min, max];
   }, [visibleData, goalKg]);
 
-  const colors = isDark
-    ? { grid: '#1E293B', axis: '#94A3B8', raw: '#64748B', ewma: '#2DD4BF', goal: '#10B981' }
-    : { grid: '#E2E8F0', axis: '#64748B', raw: '#94A3B8', ewma: '#0F766E', goal: '#059669' };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    raw: palette.muted,
+    ewma: palette.accent,
+    goal: palette.still,
+    dotStroke: palette.surface,
+  };
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-4">
@@ -209,7 +214,7 @@ export function WeightTrendChart({
                   stroke={colors.ewma}
                   strokeWidth={2.25}
                   dot={false}
-                  activeDot={{ r: 4.5, strokeWidth: 2, stroke: isDark ? '#111A26' : '#FFFFFF', fill: colors.ewma }}
+                  activeDot={{ r: 4.5, strokeWidth: 2, stroke: colors.dotStroke, fill: colors.ewma }}
                   isAnimationActive={animate}
                   animationBegin={140}
                   animationDuration={750}

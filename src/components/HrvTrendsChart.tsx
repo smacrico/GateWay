@@ -156,7 +156,7 @@ export function HrvTrendsChart({
   journalByDate,
   onSelectDate,
 }: HrvTrendsChartProps) {
-  const { isDark, animate } = useChartTheme();
+  const { isDark, palette, animate } = useChartTheme();
   const [windowDays, setWindowDays] = useState<WindowOption>(globalWindowDays ?? 28);
   const [mode, setMode] = useState<TrendMode>('trend');
   const [showPeak, setShowPeak] = useState(true);
@@ -295,37 +295,23 @@ export function HrvTrendsChart({
     ];
   }, [visible]);
 
-  const colors = isDark
-    ? {
-        grid: '#1E293B',
-        axis: '#94A3B8',
-        balanced: '#2DD4BF',
-        unbalanced: '#FBBF24',
-        low: '#FB923C',
-        poor: '#FB7185',
-        warmup: '#64748B',
-        avg7: '#5EEAD4',
-        mean28: '#94A3B8',
-        peak: '#38BDF8',
-        cv: '#A78BFA',
-        deltaPos: '#34D399',
-        deltaNeg: '#FB7185',
-      }
-    : {
-        grid: '#E2E8F0',
-        axis: '#64748B',
-        balanced: '#0D9488',
-        unbalanced: '#D97706',
-        low: '#EA580C',
-        poor: '#E11D48',
-        warmup: '#94A3B8',
-        avg7: '#0F766E',
-        mean28: '#64748B',
-        peak: '#0284C7',
-        cv: '#7C3AED',
-        deltaPos: '#059669',
-        deltaNeg: '#E11D48',
-      };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    balanced: palette.still,
+    unbalanced: palette.ripple,
+    low: palette.zone4,
+    poor: palette.choppy,
+    warmup: palette.muted,
+    avg7: palette.accent,
+    mean28: palette.axis,
+    peak: palette.secondarySeries,
+    cv: palette.secondarySeries,
+    deltaPos: palette.still,
+    deltaNeg: palette.choppy,
+    dotStroke: palette.surface,
+    cursorFill: isDark ? 'rgba(143,161,173,0.1)' : 'rgba(91,110,120,0.06)',
+  };
 
   const statusColor = (key: EnrichedTrendPoint['statusKey']): string => colors[key];
 
@@ -522,7 +508,7 @@ export function HrvTrendsChart({
                     />
                     <Tooltip
                       content={<TrendTooltip />}
-                      cursor={{ fill: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.04)' }}
+                      cursor={{ fill: colors.cursorFill }}
                       isAnimationActive={animate}
                       animationDuration={140}
                     />
@@ -571,7 +557,7 @@ export function HrvTrendsChart({
                         strokeWidth={1.25}
                         strokeDasharray="2 3"
                         dot={false}
-                        activeDot={{ r: 3.5, fill: colors.peak, strokeWidth: 1.5, stroke: isDark ? '#111A26' : '#FFFFFF' }}
+                        activeDot={{ r: 3.5, fill: colors.peak, strokeWidth: 1.5, stroke: colors.dotStroke }}
                         connectNulls
                         isAnimationActive={animate}
                         animationDuration={650}
@@ -583,7 +569,7 @@ export function HrvTrendsChart({
                       stroke={colors.avg7}
                       strokeWidth={2.25}
                       dot={false}
-                      activeDot={{ r: 4.5, fill: colors.avg7, strokeWidth: 2, stroke: isDark ? '#111A26' : '#FFFFFF' }}
+                      activeDot={{ r: 4.5, fill: colors.avg7, strokeWidth: 2, stroke: colors.dotStroke }}
                       connectNulls
                       isAnimationActive={animate}
                       animationDuration={720}
@@ -658,7 +644,7 @@ export function HrvTrendsChart({
                     />
                     <Tooltip
                       content={<StabilityTooltip />}
-                      cursor={{ fill: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.04)' }}
+                      cursor={{ fill: colors.cursorFill }}
                       isAnimationActive={animate}
                       animationDuration={140}
                     />
@@ -738,9 +724,10 @@ export function HrvTrendsChart({
                         formatter={(val: unknown) => [`${Number(val).toFixed(1)} ms`, 'Avg RMSSD']}
                         contentStyle={{
                           fontSize: '11px',
-                          backgroundColor: isDark ? '#0E1621' : '#FFFFFF',
-                          borderColor: isDark ? '#334155' : '#E2E8F0',
-                          borderRadius: '6px',
+                          backgroundColor: palette.elevated,
+                          borderColor: palette.border,
+                          color: palette.textPrimary,
+                          borderRadius: '10px',
                         }}
                       />
                       <Bar dataKey="avgMs" radius={[3, 3, 0, 0]} maxBarSize={34} isAnimationActive={animate}>
@@ -801,9 +788,10 @@ export function HrvTrendsChart({
                         }}
                         contentStyle={{
                           fontSize: '11px',
-                          backgroundColor: isDark ? '#0E1621' : '#FFFFFF',
-                          borderColor: isDark ? '#334155' : '#E2E8F0',
-                          borderRadius: '6px',
+                          backgroundColor: palette.elevated,
+                          borderColor: palette.border,
+                          color: palette.textPrimary,
+                          borderRadius: '10px',
                         }}
                       />
                       <Bar dataKey="pct" radius={[0, 3, 3, 0]} maxBarSize={20} isAnimationActive={animate}>

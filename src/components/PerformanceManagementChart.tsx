@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import type { JournalEntry } from '../utils/journalMeta';
 import { getJournalMarkerColor } from '../utils/journalMeta';
+import { useChartTheme } from './useChartTheme';
 
 export interface PmcPoint {
   date: string;
@@ -194,34 +195,8 @@ export function PerformanceManagementChart({
   useEffect(() => {
     if (globalWindowDays !== undefined) setWindowDays(globalWindowDays);
   }, [globalWindowDays]);
-  const [isDark, setIsDark] = useState<boolean>(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
-  );
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
+  const { isDark, palette, animate, prefersReducedMotion } = useChartTheme();
   const [entered, setEntered] = useState(false);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
-    const sync = () => setIsDark(root.classList.contains('dark'));
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setPrefersReducedMotion(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => setEntered(true));
@@ -241,33 +216,22 @@ export function PerformanceManagementChart({
     return map;
   }, [data]);
 
-  const animate = !prefersReducedMotion;
-
   const latest = visibleData.length > 0 ? visibleData[visibleData.length - 1] : null;
   const previous = visibleData.length > 7 ? visibleData[visibleData.length - 8] : visibleData[0] ?? null;
   const ctlDelta = latest && previous ? latest.ctl - previous.ctl : 0;
   const formState = latest ? classifyForm(latest.tsb) : null;
   const isWarmUp = latest ? latest.confidence !== 'high' : false;
 
-  const colors = isDark
-    ? {
-        grid: '#1E293B',
-        axis: '#94A3B8',
-        ctl: '#2DD4BF',
-        atl: '#FBBF24',
-        tsb: '#818CF8',
-        loadFill: '#334155',
-        zeroLine: '#475569',
-      }
-    : {
-        grid: '#E2E8F0',
-        axis: '#64748B',
-        ctl: '#0F766E',
-        atl: '#D97706',
-        tsb: '#4F46E5',
-        loadFill: '#CBD5E1',
-        zeroLine: '#94A3B8',
-      };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    ctl: palette.accent,
+    atl: palette.ripple,
+    tsb: palette.secondarySeries,
+    loadFill: palette.loadBar,
+    zeroLine: palette.zeroLine,
+    dotStroke: palette.surface,
+  };
 
   return (
     <section
@@ -531,7 +495,7 @@ export function PerformanceManagementChart({
                     activeDot={{
                       r: 4.5,
                       strokeWidth: 2,
-                      stroke: isDark ? '#111A26' : '#FFFFFF',
+                      stroke: colors.dotStroke,
                       fill: colors.tsb,
                     }}
                     isAnimationActive={animate}
@@ -552,7 +516,7 @@ export function PerformanceManagementChart({
                     activeDot={{
                       r: 4.5,
                       strokeWidth: 2,
-                      stroke: isDark ? '#111A26' : '#FFFFFF',
+                      stroke: colors.dotStroke,
                       fill: colors.atl,
                     }}
                     isAnimationActive={animate}
@@ -572,7 +536,7 @@ export function PerformanceManagementChart({
                     activeDot={{
                       r: 5,
                       strokeWidth: 2,
-                      stroke: isDark ? '#111A26' : '#FFFFFF',
+                      stroke: colors.dotStroke,
                       fill: colors.ctl,
                     }}
                     isAnimationActive={animate}

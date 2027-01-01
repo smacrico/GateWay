@@ -31,64 +31,64 @@ export const JOURNAL_TAGS: JournalTagMeta[] = [
     id: 'illness',
     label: 'Illness',
     shortLabel: 'Ill',
-    markerColorLight: '#E11D48',
-    markerColorDark: '#FB7185',
+    markerColorLight: '#A35E53',
+    markerColorDark: '#C48176',
     toneClass: 'text-rose-700 dark:text-rose-400',
   },
   {
     id: 'travel',
     label: 'Travel',
     shortLabel: 'Trv',
-    markerColorLight: '#0284C7',
-    markerColorDark: '#38BDF8',
+    markerColorLight: '#3B7A91',
+    markerColorDark: '#6BA3BE',
     toneClass: 'text-sky-700 dark:text-sky-400',
   },
   {
     id: 'alcohol',
     label: 'Alcohol',
     shortLabel: 'Alc',
-    markerColorLight: '#D97706',
-    markerColorDark: '#FBBF24',
+    markerColorLight: '#9E7F43',
+    markerColorDark: '#C7A972',
     toneClass: 'text-amber-700 dark:text-amber-400',
   },
   {
     id: 'sore_legs',
     label: 'Sore Legs',
     shortLabel: 'Sore',
-    markerColorLight: '#EA580C',
-    markerColorDark: '#FB923C',
+    markerColorLight: '#A87158',
+    markerColorDark: '#C9906F',
     toneClass: 'text-orange-700 dark:text-orange-400',
   },
   {
     id: 'late_meal',
     label: 'Late Meal',
     shortLabel: 'Meal',
-    markerColorLight: '#9333EA',
-    markerColorDark: '#C084FC',
+    markerColorLight: '#73648A',
+    markerColorDark: '#9B8BB5',
     toneClass: 'text-violet-700 dark:text-violet-400',
   },
   {
     id: 'caffeine',
     label: 'Late Caffeine',
     shortLabel: 'Caf',
-    markerColorLight: '#B45309',
-    markerColorDark: '#F59E0B',
+    markerColorLight: '#8F703E',
+    markerColorDark: '#BEA16A',
     toneClass: 'text-amber-700 dark:text-amber-400',
   },
   {
     id: 'high_stress',
     label: 'High Stress',
     shortLabel: 'Str',
-    markerColorLight: '#BE123C',
-    markerColorDark: '#FB7185',
+    markerColorLight: '#995850',
+    markerColorDark: '#BC7B71',
     toneClass: 'text-rose-700 dark:text-rose-400',
   },
   {
     id: 'race_day',
     label: 'Race / Key Day',
     shortLabel: 'Key',
-    markerColorLight: '#059669',
-    markerColorDark: '#34D399',
+    markerColorLight: '#4A806A',
+    markerColorDark: '#74A892',
     toneClass: 'text-emerald-700 dark:text-emerald-400',
   },
 ];
@@ -104,7 +104,7 @@ export function formatJournalTagLabel(tagId: string): string {
 export function getJournalMarkerColor(tags: string[], isDark: boolean): string {
   const first = tags.length > 0 ? JOURNAL_TAG_MAP.get(tags[0]) : undefined;
   if (first) return isDark ? first.markerColorDark : first.markerColorLight;
-  return isDark ? '#94A3B8' : '#64748B';
+  return isDark ? '#8FA1AD' : '#5B6E78';
 }
 
 export const DEFAULT_ATHLETE_TARGETS: AthleteTargets = {

@@ -112,7 +112,7 @@ export function CorrelationExplorer({
   windowDays,
   onSelectDate,
 }: CorrelationExplorerProps) {
-  const { isDark, animate } = useChartTheme();
+  const { palette, animate } = useChartTheme();
   const [xMetric, setXMetric] = useState<MetricId>('sleepHrs');
   const [yMetric, setYMetric] = useState<MetricId>('hrvMs');
   const [lagDays, setLagDays] = useState<0 | 1>(0);
@@ -213,9 +213,13 @@ export function CorrelationExplorer({
     return 'bg-rose-500/12 text-slate-700 dark:text-slate-300';
   };
 
-  const colors = isDark
-    ? { grid: '#1E293B', axis: '#94A3B8', dot: '#2DD4BF', tagged: '#FBBF24', trend: '#A78BFA' }
-    : { grid: '#E2E8F0', axis: '#64748B', dot: '#0F766E', tagged: '#D97706', trend: '#7C3AED' };
+  const colors = {
+    grid: palette.grid,
+    axis: palette.axis,
+    dot: palette.accent,
+    tagged: palette.ripple,
+    trend: palette.secondarySeries,
+  };
 
   return (
     <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A26] rounded-lg p-6 space-y-5">

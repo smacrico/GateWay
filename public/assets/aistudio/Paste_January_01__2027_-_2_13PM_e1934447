@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dusk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS Daily Compass — jHeel Stillwater</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       jHeel Stillwater Design Tokens
+       Zero pure black/white contrast to reduce MS visual fatigue & halation
+       ===================================================================== */
+    :root[data-theme="dusk"] {
+      --bg-canvas: #12181E;       /* Deep Basin */
+      --bg-surface: #1A232B;      /* Still Water */
+      --bg-elevated: #232F3A;     /* Night Mist */
+      --border-subtle: #2B3945;   /* Subtle Ripple */
+
+      --text-primary: #D8E2E8;    /* Moonlit Drift */
+      --text-secondary: #8FA1AD;  /* Shore Pebble */
+      --text-muted: #647682;
+
+      --accent: #6BA3BE;          /* Calm Surface */
+      --accent-soft: rgba(107, 163, 190, 0.14);
+      --accent-band: rgba(107, 163, 190, 0.10);
+
+      --state-still: #74A892;     /* Mirror Still */
+      --state-still-bg: rgba(116, 168, 146, 0.13);
+      --state-ripple: #C7A972;    /* Light Ripple */
+      --state-ripple-bg: rgba(199, 169, 114, 0.13);
+      --state-choppy: #C48176;    /* Choppy Surface */
+      --state-choppy-bg: rgba(196, 129, 118, 0.14);
+
+      --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.24);
+      --shadow-tooltip: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    :root[data-theme="morning"] {
+      --bg-canvas: #EEF2F3;       /* Morning Mist */
+      --bg-surface: #F7F9FA;      /* Pearl Water */
+      --bg-elevated: #E6ECEE;
+      --border-subtle: #D2DCE0;
+
+      --text-primary: #243138;    /* Deep Slate */
+      --text-secondary: #5B6E78;  /* Distant Reed */
+      --text-muted: #7C8F98;
+
+      --accent: #3B7A91;          /* Lake Teal */
+      --accent-soft: rgba(59, 122, 145, 0.12);
+      --accent-band: rgba(59, 122, 145, 0.10);
+
+      --state-still: #4A806A;
+      --state-still-bg: rgba(74, 128, 106, 0.13);
+      --state-ripple: #9E7F43;
+      --state-ripple-bg: rgba(158, 127, 67, 0.13);
+      --state-choppy: #A35E53;
+      --state-choppy-bg: rgba(163, 94, 83, 0.13);
+
+      --shadow-soft: 0 8px 24px rgba(36, 49, 56, 0.06);
+      --shadow-tooltip: 0 6px 18px rgba(36, 49, 56, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .elevated-box {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Calm Range Sliders */
+    input[type="range"].calm-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].calm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="range"].calm-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].calm-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      cursor: pointer;
+    }
+
+    /* Gentle Pill Selector Buttons */
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    /* Subtle Water Ripple Animation for Readiness State */
+    @keyframes calmPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.45;
+      }
+      50% {
+        transform: scale(1.16);
+        opacity: 0.12;
+      }
+    }
+
+    .ripple-ring {
+      animation: calmPulse 5.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .ripple-ring-delayed {
+      animation: calmPulse 5.2s ease-in-out infinite 2.4s;
+      transform-origin: center;
+    }
+
+    /* Chart tooltip */
+    #chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-tooltip);
+      transform: translate(-50%, -115%);
+      transition: opacity 0.15s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    /* Confirmation Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--state-still);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-tooltip);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 50;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    textarea:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+  </style>
+</head>
+<body class="min-h-screen px-4 py-6 sm:px-6 lg:px-10">
+
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2">
+      <div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--text-primary);">
+            MS Daily Compass
+          </h1>
+          <!-- Dynamic Readiness State Badge -->
+          <span id="header-readiness-badge"
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium transition-all duration-300"
+                style="background-color: var(--state-still-bg); color: var(--state-still); border: 1px solid var(--state-still);">
+            <span id="header-badge-dot" class="w-2 h-2 rounded-full" style="background-color: var(--state-still);"></span>
+            <span id="header-badge-text">Mirror Still</span>
+          </span>
+        </div>
+        <p class="text-sm mt-1" style="color: var(--text-secondary);">
+          jHeel Stillwater &middot; Baseline Navigation
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 self-start sm:self-center">
+        <div class="text-xs sm:text-sm px-3 py-2 rounded-xl border"
+             style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-secondary);">
+          Tuesday, Dec 22, 2026
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle"
+                type="button"
+                aria-label="Toggle color theme"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border cursor-pointer transition-all duration-200 hover:opacity-90"
+                style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);">
+          <span id="theme-icon" aria-hidden="true">
+            <!-- Moon / Dusk icon -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span id="theme-label">Dusk Lake</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TOP ROW: HRV & READINESS ==================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Waking HRV Card (7 cols on lg) -->
+      <section class="surface-card lg:col-span-7 flex flex-col justify-between gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-wider font-medium" style="color: var(--text-muted);">
+              Waking HRV &middot; Supine Morning Reading
+            </p>
+            <div class="flex items-baseline gap-2.5 mt-2">
+              <span id="rmssd-display" class="mono-num text-4xl sm:text-5xl font-medium" style="color: var(--text-primary);">64</span>
+              <span class="text-sm font-medium" style="color: var(--text-secondary);">ms RMSSD</span>
+              <span id="hrv-delta-badge" class="text-xs px-2 py-0.5 rounded-lg mono-num"
+                    style="background-color: var(--accent-soft); color: var(--accent);">
+                +2.4 vs 7d
+              </span>
+            </div>
+          </div>
+
+          <!-- Secondary Biometrics -->
+          <div class="flex gap-4 sm:gap-5 pt-1">
+            <div>
+              <p class="text-xs" style="color: var(--text-muted);">SDNN</p>
+              <p class="mono-num text-lg font-medium mt-0.5" style="color: var(--text-primary);">72 <span class="text-xs font-normal" style="color: var(--text-secondary);">ms</span></p>
+            </div>
+            <div>
+              <p class="text-xs" style="color: var(--text-muted);">Resting HR</p>
+              <p class="mono-num text-lg font-medium mt-0.5" style="color: var(--text-primary);">52 <span class="text-xs font-normal" style="color: var(--text-secondary);">bpm</span></p>
+            </div>
+            <div>
+              <p class="text-xs" style="color: var(--text-muted);">7d Baseline</p>
+              <p class="mono-num text-lg font-medium mt-0.5" style="color: var(--accent);">58–68</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive RMSSD Slider for Live Testing -->
+        <div class="elevated-box px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+          <label for="rmssd-slider" class="text-xs font-medium whitespace-nowrap" style="color: var(--text-secondary);">
+            Adjust today's RMSSD:
+          </label>
+          <input id="rmssd-slider" type="range" min="35" max="90" value="64" class="calm-slider flex-1" />
+          <input id="rmssd-input" type="number" min="35" max="90" value="64"
+                 class="mono-num w-16 text-center text-sm py-1 rounded-lg border"
+                 style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);" />
+        </div>
+
+        <!-- 14-Day Inline SVG Trend Chart -->
+        <div class="relative pt-2">
+          <div class="flex items-center justify-between text-xs mb-2" style="color: var(--text-muted);">
+            <span>14-Day Calm Trend</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-3 h-2 rounded-sm" style="background-color: var(--accent-soft); border: 1px solid var(--accent);"></span>
+              Baseline Band (58–68 ms)
+            </span>
+          </div>
+
+          <div class="relative w-full h-44" id="chart-container">
+            <svg id="hrv-chart" class="w-full h-full overflow-visible" viewBox="0 0 600 165" preserveAspectRatio="none"></svg>
+            <div id="chart-tooltip"></div>
+          </div>
+
+          <div class="flex justify-between text-[11px] mono-num mt-1" style="color: var(--text-muted);">
+            <span>Dec 9</span>
+            <span>Dec 15</span>
+            <span>Today (Dec 22)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Readiness & Recovery Summary Card (5 cols on lg) -->
+      <section class="surface-card lg:col-span-5 flex flex-col justify-between gap-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider font-medium" style="color: var(--text-muted);">
+              Readiness &amp; Recovery
+            </p>
+            <h2 id="summary-state-title" class="text-xl font-semibold mt-1" style="color: var(--state-still);">
+              Mirror Still
+            </h2>
+          </div>
+
+          <!-- Calm Water-Ripple Indicator SVG -->
+          <div class="relative w-14 h-14 flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-14 h-14">
+              <circle id="ripple-outer" class="ripple-ring" cx="32" cy="32" r="24" fill="none" stroke="var(--state-still)" stroke-width="1.5"></circle>
+              <circle id="ripple-mid" class="ripple-ring-delayed" cx="32" cy="32" r="17" fill="none" stroke="var(--state-still)" stroke-width="1.5"></circle>
+              <circle id="ripple-core" cx="32" cy="32" r="8" fill="var(--state-still)" opacity="0.88"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Calm Non-Anxious Guidance Text -->
+        <div class="elevated-box p-4">
+          <p id="guidance-text" class="text-sm leading-relaxed" style="color: var(--text-primary);">
+            Autonomic balance is steady within your normal baseline. Pace your day comfortably and stay attuned to subtle shifts in energy or warmth.
+          </p>
+        </div>
+
+        <!-- Key Telemetry Indices -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="elevated-box p-3 text-center">
+            <p class="text-[11px]" style="color: var(--text-muted);">ACWR</p>
+            <p id="acwr-display" class="mono-num text-lg font-medium mt-0.5" style="color: var(--text-primary);">1.08</p>
+            <p class="text-[10px] mt-0.5" style="color: var(--text-secondary);">Optimal zone</p>
+          </div>
+          <div class="elevated-box p-3 text-center">
+            <p class="text-[11px]" style="color: var(--text-muted);">Heat Index</p>
+            <p id="heat-summary-display" class="mono-num text-lg font-medium mt-0.5" style="color: var(--text-primary);">1/5</p>
+            <p id="heat-summary-label" class="text-[10px] mt-0.5" style="color: var(--text-secondary);">Low sensitivity</p>
+          </div>
+          <div class="elevated-box p-3 text-center">
+            <p class="text-[11px]" style="color: var(--text-muted);">Autonomic</p>
+            <p id="autonomic-display" class="text-sm font-medium mt-1.5" style="color: var(--state-still);">Balanced</p>
+            <p class="text-[10px] mt-0.5" style="color: var(--text-secondary);">Baseline sync</p>
+          </div>
+        </div>
+
+        <div class="text-xs flex items-center justify-between pt-1" style="color: var(--text-muted);">
+          <span>Composite Readiness Score</span>
+          <span id="readiness-score-num" class="mono-num font-medium" style="color: var(--text-primary);">84 / 100</span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== DAILY SYMPTOM LOG ==================== -->
+    <section class="surface-card space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b pb-4" style="border-color: var(--border-subtle);">
+        <div>
+          <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Daily Symptom Log</h2>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
+            Gentle check-in &middot; Changes preview your readiness state in real time
+          </p>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-lg self-start sm:self-center" style="background-color: var(--bg-elevated); color: var(--text-secondary);">
+          Scale: 0 (None / Calm) &ndash; 5 (High / Noticeable)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="symptom-controls">
+        <!-- Populated dynamically via JS for clean interactivity -->
+      </div>
+
+      <!-- Daily Note & Save Row -->
+      <div class="pt-2 flex flex-col lg:flex-row gap-4 lg:items-end">
+        <div class="flex-1">
+          <label for="daily-note" class="block text-xs font-medium mb-2" style="color: var(--text-secondary);">
+            Waterline Note (Optional)
+          </label>
+          <textarea id="daily-note" rows="2"
+                    placeholder="Notes on today's waterline, energy pacing, temperature, or sleep..."
+                    class="w-full px-3.5 py-2.5 text-sm rounded-[10px] border resize-none"
+                    style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+        </div>
+
+        <button id="save-log-btn"
+                type="button"
+                class="px-6 py-3 rounded-[10px] text-sm font-medium cursor-pointer transition-all duration-200 whitespace-nowrap hover:opacity-90 active:scale-[0.99]"
+                style="background-color: var(--accent); color: #F7F9FA; box-shadow: 0 4px 14px var(--accent-soft);">
+          Save Daily Log
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== RECENT LOGS HISTORY ==================== -->
+    <section class="surface-card space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Recent Logs</h2>
+        <span id="log-count" class="text-xs mono-num" style="color: var(--text-muted);">3 entries</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="text-xs border-b" style="color: var(--text-muted); border-color: var(--border-subtle);">
+              <th class="pb-3 pr-4 font-medium">Date &amp; Time</th>
+              <th class="pb-3 pr-4 font-medium">Readiness</th>
+              <th class="pb-3 pr-4 font-medium">RMSSD</th>
+              <th class="pb-3 pr-4 font-medium">Fatigue</th>
+              <th class="pb-3 pr-4 font-medium">Heat</th>
+              <th class="pb-3 pr-4 font-medium">Clarity</th>
+              <th class="pb-3 font-medium">Note</th>
+            </tr>
+          </thead>
+          <tbody id="recent-logs-body">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Confirmation Toast -->
+  <div id="toast" role="status" aria-live="polite">
+    <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--state-still);"></span>
+    <span id="toast-message">Daily log saved peacefully.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. State & Initial Data
+    // =========================================================================
+    const hrvHistory = [
+      { date: 'Dec 9',  val: 61 },
+      { date: 'Dec 10', val: 63 },
+      { date: 'Dec 11', val: 59 },
+      { date: 'Dec 12', val: 57 },
+      { date: 'Dec 13', val: 60 },
+      { date: 'Dec 14', val: 65 },
+      { date: 'Dec 15', val: 66 },
+      { date: 'Dec 16', val: 62 },
+      { date: 'Dec 17', val: 60 },
+      { date: 'Dec 18', val: 63 },
+      { date: 'Dec 19', val: 64 },
+      { date: 'Dec 20', val: 61 },
+      { date: 'Dec 21', val: 62 },
+      { date: 'Dec 22', val: 64 } // Today (live linked to slider)
+    ];
+
+    const symptomConfig = [
+      { key: 'fatigue',   label: 'Fatigue Level',            hint: '0 rested · 5 deep fatigue',    value: 1 },
+      { key: 'mobility',  label: 'Mobility / Heaviness',     hint: '0 fluid · 5 heavy/stiff',      value: 1 },
+      { key: 'clarity',   label: 'Cognitive Fog',            hint: '0 clear · 5 foggy',            value: 1 },
+      { key: 'heat',      label: 'Heat Sensitivity',         hint: '0 cool · 5 very sensitive',    value: 1 },
+      { key: 'sleep',     label: 'Sleep Restfulness (0–5)',  hint: '0 deep rest · 5 disrupted',    value: 1 }
+    ];
+
+    const recentLogs = [
+      {
+        timestamp: 'Dec 21, 2026 · 07:18',
+        state: 'Mirror Still',
+        stateKey: 'still',
+        rmssd: 62,
+        fatigue: 1,
+        heat: 1,
+        clarity: 1,
+        note: 'Steady morning walk in cool air. Calm recovery.'
+      },
+      {
+        timestamp: 'Dec 20, 2026 · 07:42',
+        state: 'Light Ripple',
+        stateKey: 'ripple',
+        rmssd: 61,
+        fatigue: 2,
+        heat: 2,
+        clarity: 2,
+        note: 'Mild afternoon warmth; slowed pace and rested.'
+      },
+      {
+        timestamp: 'Dec 19, 2026 · 07:10',
+        state: 'Mirror Still',
+        stateKey: 'still',
+        rmssd: 64,
+        fatigue: 1,
+        heat: 0,
+        clarity: 1,
+        note: 'Clear focus and smooth energy throughout the day.'
+      }
+    ];
+
+    const stateMeta = {
+      still: {
+        label: 'Mirror Still',
+        colorVar: 'var(--state-still)',
+        bgVar: 'var(--state-still-bg)',
+        autonomic: 'Balanced',
+        guidance: 'Autonomic balance is steady within your normal baseline. Pace your day comfortably and stay attuned to subtle shifts in energy or warmth.'
+      },
+      ripple: {
+        label: 'Light Ripple',
+        colorVar: 'var(--state-ripple)',
+        bgVar: 'var(--state-ripple-bg)',
+        autonomic: 'Mild Load',
+        guidance: 'Gentle ripples detected in today’s waterline. Consider lighter effort, extra hydration, and brief quiet pauses between tasks.'
+      },
+      choppy: {
+        label: 'Choppy Surface',
+        colorVar: 'var(--state-choppy)',
+        bgVar: 'var(--state-choppy-bg)',
+        autonomic: 'Needs Rest',
+        guidance: 'Your baseline signals heightened strain or sensitivity today. Prioritize cool environments, soft rest, and unhurried recovery.'
+      }
+    };
+
+    // =========================================================================
+    // 2. Theme Toggle (Dusk Lake / Morning Fog)
+    // =========================================================================
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+    const themeIcon = document.getElementById('theme-icon');
+
+    themeToggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDusk = root.getAttribute('data-theme') === 'dusk';
+      const nextTheme = isDusk ? 'morning' : 'dusk';
+      root.setAttribute('data-theme', nextTheme);
+
+      if (nextTheme === 'morning') {
+        themeLabel.textContent = 'Morning Fog';
+        themeIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>`;
+      } else {
+        themeLabel.textContent = 'Dusk Lake';
+        themeIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>`;
+      }
+      renderChart();
+    });
+
+    // =========================================================================
+    // 3. Symptom Controls Renderer
+    // =========================================================================
+    const symptomControlsEl = document.getElementById('symptom-controls');
+
+    function renderSymptomControls() {
+      symptomControlsEl.innerHTML = '';
+      symptomConfig.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'elevated-box p-4 space-y-3';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-baseline justify-between';
+        header.innerHTML = `
+          <div>
+            <p class="text-sm font-medium" style="color: var(--text-primary);">${item.label}</p>
+            <p class="text-[11px]" style="color: var(--text-muted);">${item.hint}</p>
+          </div>
+          <span class="mono-num text-xs font-medium" style="color: var(--accent);" id="val-${item.key}">${item.value}/5</span>
+        `;
+
+        const pillsRow = document.createElement('div');
+        pillsRow.className = 'flex gap-1.5 justify-between';
+
+        for (let v = 0; v <= 5; v++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = v;
+          btn.className = `pill-btn flex-1 ${item.value === v ? 'active' : ''}`;
+          btn.addEventListener('click', () => {
+            item.value = v;
+            renderSymptomControls();
+            updateReadiness();
+          });
+          pillsRow.appendChild(btn);
+        }
+
+        card.appendChild(header);
+        card.appendChild(pillsRow);
+        symptomControlsEl.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 4. Live Readiness Calculation
+    // =========================================================================
+    const rmssdSlider = document.getElementById('rmssd-slider');
+    const rmssdInput = document.getElementById('rmssd-input');
+    const rmssdDisplay = document.getElementById('rmssd-display');
+    const hrvDeltaBadge = document.getElementById('hrv-delta-badge');
+
+    function syncRmssd(value) {
+      const clamped = Math.max(35, Math.min(90, Math.round(Number(value) || 64)));
+      rmssdSlider.value = clamped;
+      rmssdInput.value = clamped;
+      rmssdDisplay.textContent = clamped;
+      hrvHistory[hrvHistory.length - 1].val = clamped;
+
+      const avg7 = hrvHistory.slice(6, 13).reduce((acc, d) => acc + d.val, 0) / 7;
+      const delta = (clamped - avg7).toFixed(1);
+      hrvDeltaBadge.textContent = `${delta >= 0 ? '+' : ''}${delta} vs 7d`;
+
+      renderChart();
+      updateReadiness();
+    }
+
+    rmssdSlider.addEventListener('input', (e) => syncRmssd(e.target.value));
+    rmssdInput.addEventListener('change', (e) => syncRmssd(e.target.value));
+
+    function computeReadiness() {
+      const rmssd = Number(rmssdSlider.value);
+      const getVal = (key) => symptomConfig.find((s) => s.key === key).value;
+
+      const symptomSum = symptomConfig.reduce((sum, s) => sum + s.value, 0); // 0 to 25
+      // Score baseline around HRV + inverse symptom load
+      const hrvScore = Math.max(0, Math.min(100, ((rmssd - 40) / 35) * 100));
+      const symptomPenalty = (symptomSum / 25) * 58;
+      const finalScore = Math.round(Math.max(15, Math.min(99, (hrvScore * 0.55 + 48) - symptomPenalty)));
+
+      let stateKey = 'still';
+      if (finalScore < 52 || rmssd < 49 || getVal('fatigue') >= 4 || getVal('heat') >= 4) {
+        stateKey = 'choppy';
+      } else if (finalScore < 72 || rmssd < 56 || symptomSum >= 9) {
+        stateKey = 'ripple';
+      }
+
+      return { finalScore, stateKey, heat: getVal('heat') };
+    }
+
+    function updateReadiness() {
+      const { finalScore, stateKey, heat } = computeReadiness();
+      const meta = stateMeta[stateKey];
+
+      // Header badge
+      const badge = document.getElementById('header-readiness-badge');
+      badge.style.backgroundColor = meta.bgVar;
+      badge.style.color = meta.colorVar;
+      badge.style.borderColor = meta.colorVar;
+      document.getElementById('header-badge-dot').style.backgroundColor = meta.colorVar;
+      document.getElementById('header-badge-text').textContent = meta.label;
+
+      // Summary card
+      const title = document.getElementById('summary-state-title');
+      title.textContent = meta.label;
+      title.style.color = meta.colorVar;
+
+      document.getElementById('ripple-outer').setAttribute('stroke', meta.colorVar);
+      document.getElementById('ripple-mid').setAttribute('stroke', meta.colorVar);
+      document.getElementById('ripple-core').setAttribute('fill', meta.colorVar);
+
+      document.getElementById('guidance-text').textContent = meta.guidance;
+      document.getElementById('readiness-score-num').textContent = `${finalScore} / 100`;
+
+      const autoEl = document.getElementById('autonomic-display');
+      autoEl.textContent = meta.autonomic;
+      autoEl.style.color = meta.colorVar;
+
+      document.getElementById('heat-summary-display').textContent = `${heat}/5`;
+      document.getElementById('heat-summary-label').textContent =
+        heat <= 1 ? 'Low sensitivity' : heat <= 3 ? 'Moderate watch' : 'Elevated watch';
+    }
+
+    // =========================================================================
+    // 5. Interactive 14-Day SVG Trend Chart
+    // =========================================================================
+    const svg = document.getElementById('hrv-chart');
+    const tooltip = document.getElementById('chart-tooltip');
+
+    function renderChart() {
+      const W = 600, H = 165;
+      const pad = { top: 14, bottom: 16, left: 10, right: 10 };
+      const minV = 35, maxV = 85;
+
+      const xPos = (i) => pad.left + (i / (hrvHistory.length - 1)) * (W - pad.left - pad.right);
+      const yPos = (v) => pad.top + ((maxV - Math.max(minV, Math.min(maxV, v))) / (maxV - minV)) * (H - pad.top - pad.bottom);
+
+      const bandTop = yPos(68);
+      const bandBottom = yPos(58);
+      const linePoints = hrvHistory.map((d, i) => `${xPos(i).toFixed(1)},${yPos(d.val).toFixed(1)}`).join(' ');
+
+      let svgHtml = `
+        <!-- Subtle horizontal gridlines -->
+        <line x1="${pad.left}" y1="${yPos(75)}" x2="${W - pad.right}" y2="${yPos(75)}" stroke="var(--border-subtle)" stroke-dasharray="3 4" stroke-width="1" />
+        <line x1="${pad.left}" y1="${yPos(60)}" x2="${W - pad.right}" y2="${yPos(60)}" stroke="var(--border-subtle)" stroke-dasharray="3 4" stroke-width="1" />
+        <line x1="${pad.left}" y1="${yPos(45)}" x2="${W - pad.right}" y2="${yPos(45)}" stroke="var(--border-subtle)" stroke-dasharray="3 4" stroke-width="1" />
+
+        <!-- Baseline Band (58–68 ms) -->
+        <rect x="${pad.left}" y="${bandTop}" width="${W - pad.left - pad.right}" height="${bandBottom - bandTop}" rx="4" fill="var(--accent-band)" />
+
+        <!-- Trendline -->
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />
+      `;
+
+      // Data points
+      hrvHistory.forEach((d, i) => {
+        const cx = xPos(i);
+        const cy = yPos(d.val);
+        const isToday = i === hrvHistory.length - 1;
+        svgHtml += `
+          <circle class="chart-dot cursor-pointer"
+                  cx="${cx}" cy="${cy}" r="${isToday ? 5.5 : 3.5}"
+                  fill="${isToday ? 'var(--accent)' : 'var(--bg-surface)'}"
+                  stroke="var(--accent)" stroke-width="${isToday ? 2.5 : 2}"
+                  data-date="${d.date}" data-val="${d.val}" data-x="${(cx / W) * 100}" data-y="${(cy / H) * 100}" />
+        `;
+      });
+
+      svg.innerHTML = svgHtml;
+
+      // Bind hover tooltips
+      svg.querySelectorAll('.chart-dot').forEach((dot) => {
+        dot.addEventListener('mouseenter', (e) => {
+          const el = e.target;
+          tooltip.innerHTML = `<span style="color: var(--text-secondary);">${el.dataset.date}</span> &nbsp;<strong class="mono-num">${el.dataset.val} ms</strong>`;
+          tooltip.style.left = `${el.dataset.x}%`;
+          tooltip.style.top = `${el.dataset.y}%`;
+          tooltip.style.opacity = '1';
+        });
+        dot.addEventListener('mouseleave', () => {
+          tooltip.style.opacity = '0';
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. Recent Logs History & Saving
+    // =========================================================================
+    const logsBody = document.getElementById('recent-logs-body');
+    const logCount = document.getElementById('log-count');
+
+    function renderRecentLogs() {
+      logCount.textContent = `${recentLogs.length} ${recentLogs.length === 1 ? 'entry' : 'entries'}`;
+      logsBody.innerHTML = recentLogs.map((log) => {
+        const meta = stateMeta[log.stateKey];
+        return `
+          <tr class="border-b last:border-b-0 transition-colors" style="border-color: var(--border-subtle);">
+            <td class="py-3 pr-4 text-xs mono-num whitespace-nowrap" style="color: var(--text-secondary);">${log.timestamp}</td>
+            <td class="py-3 pr-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                    style="background-color: ${meta.bgVar}; color: ${meta.colorVar};">
+                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${meta.colorVar};"></span>
+                ${meta.label}
+              </span>
+            </td>
+            <td class="py-3 pr-4 mono-num text-xs" style="color: var(--text-primary);">${log.rmssd} ms</td>
+            <td class="py-3 pr-4 mono-num text-xs" style="color: var(--text-secondary);">${log.fatigue}/5</td>
+            <td class="py-3 pr-4 mono-num text-xs" style="color: var(--text-secondary);">${log.heat}/5</td>
+            <td class="py-3 pr-4 mono-num text-xs" style="color: var(--text-secondary);">${log.clarity}/5</td>
+            <td class="py-3 text-xs max-w-xs truncate" style="color: var(--text-secondary);" title="${log.note}">${log.note || '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    document.getElementById('save-log-btn').addEventListener('click', () => {
+      const { stateKey } = computeReadiness();
+      const getVal = (k) => symptomConfig.find((s) => s.key === k).value;
+      const noteEl = document.getElementById('daily-note');
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+
+      recentLogs.unshift({
+        timestamp: `Dec 22, 2026 · ${hh}:${mm}`,
+        state: stateMeta[stateKey].label,
+        stateKey,
+        rmssd: Number(rmssdSlider.value),
+        fatigue: getVal('fatigue'),
+        heat: getVal('heat'),
+        clarity: getVal('clarity'),
+        note: noteEl.value.trim()
+      });
+
+      noteEl.value = '';
+      renderRecentLogs();
+      showToast(`Saved as "${stateMeta[stateKey].label}" — baseline updated.`);
+    });
+
+    // Initialize dashboard
+    renderSymptomControls();
+    renderChart();
+    updateReadiness();
+    renderRecentLogs();
+  </script>
+</body>
+</html>
